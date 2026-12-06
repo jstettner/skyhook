@@ -1,7 +1,7 @@
 import { EventEnvelope } from '@hermes-webhook-relay/envelope'
 import { Context, DateTime, Effect, Layer, Option, Runtime, Schema, SchemaGetter, SchemaTransformation } from 'effect'
 import { SqlClient, type SqlError } from 'effect/sql'
-import * as QueueClient from '../Queue/QueueClient'
+import * as QueueClient from '../Queue/QueueClient.ts'
 
 // Event IDs are unique per provider, so this names one event.
 export const Ref = Schema.Struct({ provider: EventEnvelope.Provider, eventId: EventEnvelope.EventId })

@@ -1,14 +1,21 @@
 # hermes-webhook-relay
 
 A Hono Cloudflare Worker with Effect v4 webhook ingestion and queueing for
-Granola and Pocket, and `relay-consumer`, a CLI that pulls those events into a
-local inbox for an agent such as Hermes to work through.
+Granola and Pocket, plus two ways to pull and handle those events in a local
+inbox:
+
+- **`relay-consumer`** (`packages/consumer`): a standalone Bun CLI for agents
+  such as Hermes.
+- **`@hermes-webhook-relay/eld`** (`packages/eld`): a native
+  [eld](https://github.com/jstettner/eld) extension built on `@eld/sdk` (daemon
+  sensor, pi tools, signal guide, and skill).
 
 ```text
 Granola / Pocket ──signed webhook──▶ Worker ──▶ Cloudflare Queue
                                                      │  HTTP pull (outbound)
                                                      ▼
-                              relay-consumer pull ──▶ local inbox ◀── pending / show / complete
+                     relay-consumer pull ──▶ local inbox ◀── pending / show / complete  (Hermes / CLI)
+                     eld skyhook sensor  ──▶ local inbox ──▶ skyhook/event signal ──▶ skyhook_* tools (eld)
 ```
 
 ## Configuration
@@ -73,7 +80,7 @@ bun run build                     # → packages/consumer/dist/relay-consumer
 
 | Command | What |
 | --- | --- |
-| `pull` | Moves new events from the queue into the inbox, and acknowledges them once stored. |
+| `pull [--json]` | Moves new events from the queue into the inbox, and acknowledges them once stored. |
 | `pending [--limit N] [--json]` | Events not yet completed, oldest first: `provider:eventId eventType sourceRecordId sourceTimestamp`. |
 | `show <ref> [--transcript]` | The event and the current state of its provider record (Granola note, Pocket recording), as JSON. Transcripts are left out unless `--transcript` is given; then the whole transcript is included, however long (Granola's is read page by page). |
 | `complete <ref> [--json]` | Marks an event handled; `pending` stops listing it. Completing it again is fine. `--json` prints `{"ref", "result"}`, the result being `completed` or `already_completed`. |
@@ -140,6 +147,63 @@ changes `pending`, so the next tick wakes the agent once more with nothing new;
 the prompt's `[SILENT]` covers it. An event left pending doesn't wake the agent
 again until something else in the list changes.
 
+### eld
+
+`packages/eld` (`@hermes-webhook-relay/eld`) integrates Skyhook natively with
+[eld](https://github.com/jstettner/eld) via `@eld/sdk` on Node >= 22.19 (no
+build step):
+
+- **Sensor (`packages/eld/src/sensor.ts`)**: runs inside the `eld` daemon, polls
+  the Cloudflare Queue into `~/.eld/sensors/skyhook/inbox.sqlite` (using Node's
+  built-in `node:sqlite`), and emits `skyhook/event` signals with subject
+  `<provider>:<sourceRecordId>`.
+- **Pi extension (`packages/eld/src/extension.ts`)**: registers `skyhook_pending`,
+  `skyhook_show`, `skyhook_complete`, and `skyhook_quarantine` directly in
+  sessions, so sessions don't need `bash` or the compiled `relay-consumer` binary.
+- **Signal guide (`packages/eld/signals/event.md`)** and **skill
+  (`packages/eld/skills/skyhook`)**: automatically attached by eld when a job
+  wakes on `skyhook/event`.
+
+1. Store secrets in eld:
+
+   ```sh
+   eld secret set skyhook-cloudflare-token
+   eld secret set skyhook-granola-api-key   # if using Granola
+   eld secret set skyhook-pocket-api-key    # if using Pocket
+   ```
+
+2. Add the extension, skill, and sensor to `~/.eld/eld.json`:
+
+   ```json
+   {
+     "sessions": {
+       "main": {
+         "extensions": ["/path/to/skyhook/packages/eld/src/extension.ts"],
+         "skills": ["/path/to/skyhook/packages/eld/skills/skyhook"]
+       },
+       "proactive": {
+         "extensions": ["/path/to/skyhook/packages/eld/src/extension.ts"],
+         "skills": ["/path/to/skyhook/packages/eld/skills/skyhook"]
+       }
+     },
+     "sensors": [
+       {
+         "module": "/path/to/skyhook/packages/eld/src/sensor.ts",
+         "config": {
+           "accountId": "your-cloudflare-account-id",
+           "queueId": "your-cloudflare-queue-id",
+           "token": { "secret": "skyhook-cloudflare-token" },
+           "every": 2
+         }
+       }
+     ]
+   }
+   ```
+
+3. Wake a proactive job on `skyhook/event` (see
+   `packages/eld/skills/skyhook/references/setup.md`), then run `eld check` and
+   `eld restart`.
+
 ## Local verification
 
 ```sh
@@ -177,7 +241,8 @@ its own TypeScript project, typed only for the platform it runs on.
 | --- | --- |
 | `packages/envelope` | The event envelope schema the Worker enqueues and consumers read. Platform-free. |
 | `packages/worker` | The Cloudflare Worker: webhook verification, validation, and enqueueing. |
-| `packages/consumer` | `relay-consumer`, the Bun CLI that pulls events into a local inbox. |
+| `packages/consumer` | `relay-consumer`, the Bun CLI and shared consumer core (queue pull, inbox, provider readers). |
+| `packages/eld` | `@hermes-webhook-relay/eld`: eld daemon sensor, pi extension tools, signal guide, and skill (via `@eld/sdk`). |
 
 Within a package, code is organized by domain under `src/<Domain>/`. Each module is
 imported as a namespace (`import * as Webhook from './Webhook/Webhook'`), so names
@@ -224,6 +289,20 @@ In `packages/consumer`:
 - `src/Config.ts`, `src/Layers.ts`, `src/Cli.ts`, `src/main.ts`: settings and the
   env file, layer wiring, the commands, and the Bun entry point.
 - `src/testing/`: an in-memory Cloudflare Queues API and inbox for tests.
+
+In `packages/eld`:
+
+- `src/Eld.ts`: `ELD_HOME` / `secrets.json` API key lookup (with env/dotenv
+  fallback) and inbox path resolution using `@eld/sdk`.
+- `src/Config.ts`, `src/Inbox.ts`, `src/Watch.ts`, `src/sensor.ts`: sensor config
+  schema, Node SQLite inbox layer (`@effect/sql-sqlite-node`), queue-pull +
+  `skyhook/event` emission loop, and the `@eld/sdk` `Extension.sensor` entry point.
+- `src/Tools.ts`, `src/extension.ts`: `skyhook_pending`, `skyhook_show`,
+  `skyhook_complete`, and `skyhook_quarantine` pi tools using `@eld/sdk`
+  `Extension.runtime`.
+- `signals/event.md`, `skills/skyhook/`: the `skyhook/event` signal guide
+  (declared via `eld.name: "skyhook"` in `package.json`) and agent skill + setup
+  guide.
 
 The binary uses `@effect/sql-sqlite-bun`. Tests run on Node under Vitest, so they
 give the inbox `@effect/sql-sqlite-node` instead; Bun's `node:sqlite` can't stand in

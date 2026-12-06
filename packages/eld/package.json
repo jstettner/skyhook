@@ -1,0 +1,33 @@
+{
+  "name": "@hermes-webhook-relay/eld",
+  "private": true,
+  "type": "module",
+  "description": "eld extension for Skyhook: a sensor that pulls webhook events and emits skyhook/event signals, pi tools to inspect and complete them, signal guide, and skill.",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json",
+    "./sensor": "./src/sensor.ts",
+    "./extension": "./src/extension.ts"
+  },
+  "eld": {
+    "name": "skyhook",
+    "signals": {
+      "event": { "guide": "signals/event.md" }
+    }
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
+    "@eld/sdk": "link:../../../eld/packages/sdk",
+    "@hermes-webhook-relay/consumer": "workspace:*",
+    "@hermes-webhook-relay/envelope": "workspace:*",
+    "effect": "catalog:",
+    "typebox": "catalog:"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

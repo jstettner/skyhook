@@ -5,11 +5,6 @@
   "references": [{ "path": "../envelope" }],
   "compilerOptions": {
     // Runs on Bun; its types include the Node APIs (`node:sqlite`) the tests also run on.
-    "types": ["bun"],
-    // Nothing imports the consumer, so it is type-checked without emitting declarations.
-    "composite": false,
-    "declaration": false,
-    "emitDeclarationOnly": false,
-    "noEmit": true
+    "types": ["bun"]
   }
 }

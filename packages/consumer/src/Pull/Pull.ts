@@ -1,8 +1,8 @@
 import { EventEnvelope } from '@hermes-webhook-relay/envelope'
 import { Effect, Result, Schema } from 'effect'
 import * as Base64 from 'effect/encoding/Base64'
-import * as Inbox from '../Inbox/Inbox'
-import * as QueueClient from '../Queue/QueueClient'
+import * as Inbox from '../Inbox/Inbox.ts'
+import * as QueueClient from '../Queue/QueueClient.ts'
 
 const BATCH_SIZE = 50
 // Long enough to store and acknowledge a batch; a message whose lease lapses is

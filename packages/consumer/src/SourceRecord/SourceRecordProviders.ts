@@ -1,9 +1,9 @@
 import type { EventEnvelope } from '@hermes-webhook-relay/envelope'
 import { Config, Context, Effect, Layer, Option, type Redacted } from 'effect'
 import { HttpClient } from 'effect/http'
-import * as Granola from '../Provider/Granola'
-import * as Pocket from '../Provider/Pocket'
-import * as SourceRecord from './SourceRecord'
+import * as Granola from '../Provider/Granola.ts'
+import * as Pocket from '../Provider/Pocket.ts'
+import * as SourceRecord from './SourceRecord.ts'
 
 // How to read the records each provider's events name. Every provider the envelope
 // allows needs an entry; a deployment configures the API key of those it uses.

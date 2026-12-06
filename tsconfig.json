@@ -5,6 +5,7 @@
   "references": [
     { "path": "packages/envelope" },
     { "path": "packages/worker" },
-    { "path": "packages/consumer" }
+    { "path": "packages/consumer" },
+    { "path": "packages/eld" }
   ]
 }

@@ -3,8 +3,8 @@
 import { SqliteClient } from '@effect/sql-sqlite-node'
 import { Effect, Layer, Redacted, Schema } from 'effect'
 import { HttpBody, HttpClient, type HttpClientRequest, HttpClientResponse } from 'effect/http'
-import * as Inbox from '../Inbox/Inbox'
-import * as QueueClient from '../Queue/QueueClient'
+import * as Inbox from '../Inbox/Inbox.ts'
+import * as QueueClient from '../Queue/QueueClient.ts'
 
 export interface Published {
   readonly body: unknown

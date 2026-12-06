@@ -1,1 +1,1 @@
-export * as EventEnvelope from './EventEnvelope'
+export * as EventEnvelope from './EventEnvelope.ts'

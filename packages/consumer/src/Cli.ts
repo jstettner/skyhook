@@ -1,9 +1,9 @@
 import { Console, Effect, Schema } from 'effect'
 import { Argument, Command, Flag } from 'effect/cli'
-import * as Inbox from './Inbox/Inbox'
-import * as Pull from './Pull/Pull'
-import * as QueueClient from './Queue/QueueClient'
-import * as SourceRecordProviders from './SourceRecord/SourceRecordProviders'
+import * as Inbox from './Inbox/Inbox.ts'
+import * as Pull from './Pull/Pull.ts'
+import * as QueueClient from './Queue/QueueClient.ts'
+import * as SourceRecordProviders from './SourceRecord/SourceRecordProviders.ts'
 
 // Lines on stdout are the interface: Hermes compares `pending` output between
 // runs, so it holds only what changes when the inbox does.
@@ -29,8 +29,18 @@ const ref = Argument.String('event').pipe(
   Argument.withDescription('The event, as `provider:eventId` (from `pending`).'),
 )
 
-const pull = Command.make('pull', {}, () => Effect.gen(function* () {
+const PullOutput = Schema.Struct({
+  received: Schema.Number,
+  duplicates: Schema.Number,
+  quarantined: Schema.Number,
+  held: Schema.Number,
+})
+
+const pull = Command.make('pull', {
+  json: Flag.Boolean('json').pipe(Flag.withDefault(false), Flag.withDescription('Print JSON.')),
+}, ({ json }) => Effect.gen(function* () {
   const summary = yield* Pull.run()
+  if (json) return yield* printJson(PullOutput)(summary)
   yield* Console.log(
     `received ${summary.received}, duplicates ${summary.duplicates}, ` +
       `quarantined ${summary.quarantined}, held ${summary.held}`,
@@ -93,6 +103,6 @@ const quarantine = Command.make('quarantine', {}, () => Effect.gen(function* () 
 })).pipe(Command.withDescription('Print queue messages kept because they could not be stored as events, as JSON.'))
 
 export const cli = Command.make('relay-consumer').pipe(
-  Command.withDescription('Pulls hermes-webhook-relay events into a local inbox.'),
+  Command.withDescription('Pulls webhook relay events into a local inbox.'),
   Command.withSubcommands([pull, pending, show, complete, quarantine]),
 )

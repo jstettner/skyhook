@@ -3,6 +3,15 @@
   "private": true,
   "type": "module",
   "description": "relay-consumer: pulls relay events from the Cloudflare queue into a local inbox for an agent to work through.",
+  "exports": {
+    "./Inbox": "./src/Inbox/Inbox.ts",
+    "./Pull": "./src/Pull/Pull.ts",
+    "./QueueClient": "./src/Queue/QueueClient.ts",
+    "./SourceRecord": "./src/SourceRecord/SourceRecord.ts",
+    "./SourceRecordProviders": "./src/SourceRecord/SourceRecordProviders.ts",
+    "./Config": "./src/Config.ts",
+    "./testing": "./src/testing/index.ts"
+  },
   "scripts": {
     "start": "bun src/main.ts",
     "build": "bun build src/main.ts --compile --outfile dist/relay-consumer"
@@ -14,6 +23,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
+    "@effect/platform-node": "catalog:",
     "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/bun": "catalog:",

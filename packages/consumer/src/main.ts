@@ -1,9 +1,9 @@
 import { BunRuntime, BunServices } from '@effect/platform-bun'
 import { Cause, Console, Effect, Option } from 'effect'
 import { CliError, Command } from 'effect/cli'
-import * as Cli from './Cli'
-import * as Config from './Config'
-import * as Layers from './Layers'
+import * as Cli from './Cli.ts'
+import * as Config from './Config.ts'
+import * as Layers from './Layers.ts'
 
 // An expected failure (a queue or provider error, missing configuration, an unknown
 // event) is one line on stderr; anything else keeps its full cause. The CLI has

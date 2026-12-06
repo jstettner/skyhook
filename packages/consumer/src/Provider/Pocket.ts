@@ -1,6 +1,6 @@
 import { Effect, Redacted, Schema } from 'effect'
 import { HttpClient, HttpClientRequest } from 'effect/http'
-import * as SourceRecord from '../SourceRecord/SourceRecord'
+import * as SourceRecord from '../SourceRecord/SourceRecord.ts'
 
 const Answer = Schema.Struct({ data: Schema.Json })
 

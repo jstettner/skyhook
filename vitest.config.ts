@@ -8,5 +8,5 @@ const project = (name: string) => ({
 })
 
 export default defineConfig({
-  test: { projects: [project('envelope'), project('worker'), project('consumer')] },
+  test: { projects: [project('envelope'), project('worker'), project('consumer'), project('eld')] },
 })

@@ -1,8 +1,8 @@
 import { SqliteClient } from '@effect/sql-sqlite-bun'
 import { Effect, FileSystem, Layer, Path } from 'effect'
 import { FetchHttpClient } from 'effect/http'
-import * as Config from './Config'
-import * as Inbox from './Inbox/Inbox'
+import * as Config from './Config.ts'
+import * as Inbox from './Inbox/Inbox.ts'
 
 // The inbox database at RELAY_INBOX, in a directory only this user can read.
 const Sqlite = Layer.unwrap(Effect.gen(function* () {
