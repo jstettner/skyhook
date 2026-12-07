@@ -1,4 +1,4 @@
-import { EventEnvelope } from '@hermes-webhook-relay/envelope'
+import { EventEnvelope } from '@skyhook/envelope'
 import { Effect, Result, Schema } from 'effect'
 import * as Base64 from 'effect/encoding/Base64'
 import * as Inbox from '../Inbox/Inbox.ts'

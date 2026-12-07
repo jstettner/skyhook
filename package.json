@@ -1,5 +1,5 @@
 {
-  "name": "hermes-webhook-relay",
+  "name": "skyhook",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.3",
@@ -30,10 +30,10 @@
   "scripts": {
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "dev": "bun run --filter @hermes-webhook-relay/worker dev",
-    "deploy": "bun run --filter @hermes-webhook-relay/worker deploy",
-    "cf-typegen": "bun run --filter @hermes-webhook-relay/worker cf-typegen",
-    "build": "bun run --filter @hermes-webhook-relay/consumer build"
+    "dev": "bun run --filter @skyhook/worker dev",
+    "deploy": "bun run --filter @skyhook/worker deploy",
+    "cf-typegen": "bun run --filter @skyhook/worker cf-typegen",
+    "build": "bun run --filter @skyhook/consumer build"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",

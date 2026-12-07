@@ -1,5 +1,5 @@
 {
-  "name": "@hermes-webhook-relay/envelope",
+  "name": "@skyhook/envelope",
   "private": true,
   "type": "module",
   "description": "The event envelope the Worker enqueues and consumers read, as an Effect schema. Platform-free.",

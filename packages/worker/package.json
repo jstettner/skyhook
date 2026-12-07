@@ -1,5 +1,5 @@
 {
-  "name": "@hermes-webhook-relay/worker",
+  "name": "@skyhook/worker",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareBindings --env-file /dev/null"
   },
   "dependencies": {
-    "@hermes-webhook-relay/envelope": "workspace:*",
+    "@skyhook/envelope": "workspace:*",
     "effect": "catalog:",
     "hono": "catalog:"
   },

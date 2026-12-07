@@ -1,4 +1,4 @@
-import type { EventEnvelope } from '@hermes-webhook-relay/envelope'
+import type { EventEnvelope } from '@skyhook/envelope'
 import { Config, Context, Effect, Layer, Option, type Redacted } from 'effect'
 import { HttpClient } from 'effect/http'
 import * as Granola from '../Provider/Granola.ts'
@@ -21,7 +21,7 @@ const names = Object.keys(providers) as Array<EventEnvelope.Provider>
 
 export class SourceRecordProviders extends Context.Service<SourceRecordProviders, {
   readonly resolve: (provider: EventEnvelope.Provider) => Effect.Effect<SourceRecord.Reader, SourceRecord.NotConfigured>
-}>()('hermes-webhook-relay/SourceRecordProviders') {}
+}>()('skyhook/SourceRecordProviders') {}
 
 // Reads every provider's API key when built. Each is optional here, so a missing
 // key fails only that provider's records.

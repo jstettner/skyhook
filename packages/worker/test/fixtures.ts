@@ -1,5 +1,5 @@
 import { Effect, Layer, Schema } from 'effect'
-import { EventEnvelope } from '@hermes-webhook-relay/envelope'
+import { EventEnvelope } from '@skyhook/envelope'
 import * as EventQueue from '../src/Event/EventQueue'
 import { createApp } from '../src/index'
 import * as Webhook from '../src/Webhook/Webhook'

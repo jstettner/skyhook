@@ -1,5 +1,5 @@
 {
-  "name": "@hermes-webhook-relay/eld",
+  "name": "@skyhook/eld",
   "private": true,
   "type": "module",
   "description": "eld extension for Skyhook: a sensor that pulls webhook events and emits skyhook/event signals, pi tools to inspect and complete them, signal guide, and skill.",
@@ -19,8 +19,8 @@
     "@effect/platform-node": "catalog:",
     "@effect/sql-sqlite-node": "catalog:",
     "@eld/sdk": "link:../../../eld/packages/sdk",
-    "@hermes-webhook-relay/consumer": "workspace:*",
-    "@hermes-webhook-relay/envelope": "workspace:*",
+    "@skyhook/consumer": "workspace:*",
+    "@skyhook/envelope": "workspace:*",
     "effect": "catalog:",
     "typebox": "catalog:"
   },

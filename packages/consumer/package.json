@@ -1,5 +1,5 @@
 {
-  "name": "@hermes-webhook-relay/consumer",
+  "name": "@skyhook/consumer",
   "private": true,
   "type": "module",
   "description": "relay-consumer: pulls relay events from the Cloudflare queue into a local inbox for an agent to work through.",
@@ -19,7 +19,7 @@
   "dependencies": {
     "@effect/platform-bun": "catalog:",
     "@effect/sql-sqlite-bun": "catalog:",
-    "@hermes-webhook-relay/envelope": "workspace:*",
+    "@skyhook/envelope": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

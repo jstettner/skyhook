@@ -61,7 +61,7 @@ export class QueueClient extends Context.Service<QueueClient, {
   // Acknowledged messages are deleted from the queue. Retried ones come back
   // after their delay, counting toward the consumer's max_retries.
   readonly ack: (acks: ReadonlyArray<LeaseId>, retries: ReadonlyArray<Retry>) => Effect.Effect<void, QueueError>
-}>()('hermes-webhook-relay/QueueClient') {}
+}>()('skyhook/QueueClient') {}
 
 const failure = Effect.fnUntraced(function* (what: string, response: HttpClientResponse.HttpClientResponse) {
   const body = yield* HttpClientResponse.schemaBodyJson(ErrorBody)(response).pipe(Effect.option)

@@ -1,5 +1,5 @@
 import { Effect, Schema, Stream } from 'effect'
-import type { EventEnvelope } from '@hermes-webhook-relay/envelope'
+import type { EventEnvelope } from '@skyhook/envelope'
 
 export class Unauthorized extends Schema.TaggedError<Unauthorized>()('WebhookUnauthorized', {}) {}
 export class InvalidPayload extends Schema.TaggedError<InvalidPayload>()('WebhookInvalidPayload', {}) {}

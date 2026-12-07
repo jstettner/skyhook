@@ -26,7 +26,7 @@ const EnabledProviders = Config.Array(Schema.Trim.pipe(Schema.decodeTo(Schema.Li
 export class WebhookProviders extends Context.Service<WebhookProviders, {
   readonly resolve: (name: string) =>
     Effect.Effect<Webhook.Ingestion, Webhook.ProviderNotFound | Webhook.ConfigurationError>
-}>()('hermes-webhook-relay/WebhookProviders') {}
+}>()('skyhook/WebhookProviders') {}
 
 // Reads all configuration when built, failing with a ConfigError if the enabled
 // list is malformed. Each enabled provider's secret is optional here, so a

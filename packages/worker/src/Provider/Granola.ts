@@ -1,6 +1,6 @@
 import { Clock, Effect, Redacted, Result, Schema } from 'effect'
 import * as Base64 from 'effect/encoding/Base64'
-import { EventEnvelope } from '@hermes-webhook-relay/envelope'
+import { EventEnvelope } from '@skyhook/envelope'
 import * as Webhook from '../Webhook/Webhook'
 
 const MAX_BODY_BYTES = 64 * 1024

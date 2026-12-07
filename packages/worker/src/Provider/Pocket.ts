@@ -1,6 +1,6 @@
 import { Clock, Effect, Redacted, Result, Schema } from 'effect'
 import * as Hex from 'effect/encoding/Hex'
-import { EventEnvelope } from '@hermes-webhook-relay/envelope'
+import { EventEnvelope } from '@skyhook/envelope'
 import * as Webhook from '../Webhook/Webhook'
 
 // Pocket sends the full transcript and summaries, so allow long meetings.

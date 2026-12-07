@@ -1,4 +1,4 @@
-# @hermes-webhook-relay/eld
+# @skyhook/eld
 
 An [eld](https://github.com/jstettner/eld) extension for Skyhook (built on `@eld/sdk`) that turns relayed Granola and
 Pocket webhook events into eld signals and gives sessions direct pi tools to read and complete them:

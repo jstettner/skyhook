@@ -1,6 +1,6 @@
 # Setting up Skyhook with eld
 
-`@hermes-webhook-relay/eld` connects eld to a deployed Skyhook webhook relay (Cloudflare Worker + Queue) through
+`@skyhook/eld` connects eld to a deployed Skyhook webhook relay (Cloudflare Worker + Queue) through
 four parts:
 
 - **A sensor** (`packages/eld/src/sensor.ts`) that runs inside the eld daemon, pulls events from the Cloudflare Queue
@@ -121,7 +121,7 @@ RELAY_INBOX=~/.eld/sensors/skyhook/inbox.sqlite relay-consumer pending
 ## 6. Verify
 
 1. Run `eld check` to confirm `eld.json`, the extension, skill, and job files check out.
-2. Run `eld inspect` to confirm the expected sessions list `@hermes-webhook-relay/eld`.
+2. Run `eld inspect` to confirm the expected sessions list `@skyhook/eld`.
 3. Run `eld restart` (or have the person run `eld install` from their macOS login session if the daemon isn't installed
    yet), then check `~/.eld/eld.log` for `sensor started` with `sensor: skyhook`.
 4. Call `skyhook_pending` in a session with the extension loaded to confirm the inbox opens cleanly.

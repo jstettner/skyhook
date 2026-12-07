@@ -1,4 +1,4 @@
-import { EventEnvelope } from '@hermes-webhook-relay/envelope'
+import { EventEnvelope } from '@skyhook/envelope'
 import { Context, DateTime, Effect, Layer, Option, Runtime, Schema, SchemaGetter, SchemaTransformation } from 'effect'
 import { SqlClient, type SqlError } from 'effect/sql'
 import * as QueueClient from '../Queue/QueueClient.ts'
@@ -82,7 +82,7 @@ export class Inbox extends Context.Service<Inbox, {
     Effect.Effect<'Completed' | 'AlreadyCompleted', EventNotFound | SqlError.SqlError>
   readonly quarantined: Effect.Effect<ReadonlyArray<Quarantined>, SqlError.SqlError>
   readonly quarantinedCount: Effect.Effect<number, SqlError.SqlError>
-}>()('hermes-webhook-relay/Inbox') {}
+}>()('skyhook/Inbox') {}
 
 // Columns decode with the same schemas as the values written into them.
 const EventRow = Schema.Struct({

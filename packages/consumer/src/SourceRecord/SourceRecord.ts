@@ -1,4 +1,4 @@
-import type { EventEnvelope } from '@hermes-webhook-relay/envelope'
+import type { EventEnvelope } from '@skyhook/envelope'
 import { Effect, Runtime, Schedule, Schema } from 'effect'
 import { HttpClient, type HttpClientRequest, HttpClientResponse } from 'effect/http'
 

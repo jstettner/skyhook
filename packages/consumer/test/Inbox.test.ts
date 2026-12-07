@@ -1,4 +1,4 @@
-import { EventEnvelope } from '@hermes-webhook-relay/envelope'
+import { EventEnvelope } from '@skyhook/envelope'
 import { describe, expect, it, layer } from '@effect/vitest'
 import { Effect, Option, Result, Runtime, Schema } from 'effect'
 import * as Inbox from '../src/Inbox/Inbox'

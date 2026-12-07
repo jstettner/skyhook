@@ -1,4 +1,4 @@
-import * as ConsumerInbox from '@hermes-webhook-relay/consumer/Inbox'
+import * as ConsumerInbox from '@skyhook/consumer/Inbox'
 import { SqliteClient } from '@effect/sql-sqlite-node'
 import { Effect, FileSystem, Layer, Path } from 'effect'
 

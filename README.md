@@ -1,21 +1,26 @@
-# hermes-webhook-relay
+# Skyhook
 
 A Hono Cloudflare Worker with Effect v4 webhook ingestion and queueing for
 Granola and Pocket, plus two ways to pull and handle those events in a local
 inbox:
 
-- **`relay-consumer`** (`packages/consumer`): a standalone Bun CLI for agents
-  such as Hermes.
-- **`@hermes-webhook-relay/eld`** (`packages/eld`): a native
+- **`@skyhook/eld`** (`packages/eld`): a native
   [eld](https://github.com/jstettner/eld) extension built on `@eld/sdk` (daemon
-  sensor, pi tools, signal guide, and skill).
+  sensor, pi tools, signal guide, and skill). This is the main way to use Skyhook.
+- **`relay-consumer`** (`packages/consumer`): a standalone Bun CLI for shell use
+  or other agents (for example a Hermes cron job).
+
+Some deployed and on-disk names still say `hermes-webhook-relay` from before the
+rename: the Worker (`wrangler.jsonc`), the queue (`hermes-webhook-events`), and
+`relay-consumer`'s default settings and inbox paths. They are kept so existing
+deployments and installs keep working.
 
 ```text
 Granola / Pocket ──signed webhook──▶ Worker ──▶ Cloudflare Queue
                                                      │  HTTP pull (outbound)
                                                      ▼
-                     relay-consumer pull ──▶ local inbox ◀── pending / show / complete  (Hermes / CLI)
                      eld skyhook sensor  ──▶ local inbox ──▶ skyhook/event signal ──▶ skyhook_* tools (eld)
+                     relay-consumer pull ──▶ local inbox ◀── pending / show / complete  (CLI / Hermes)
 ```
 
 ## Configuration
@@ -69,7 +74,64 @@ decoded. Pocket sends no event ID, so `eventId` is the SHA-256 hex of
 `event`, `recording.id` and the payload `timestamp`. Real Pocket delivery
 interoperability (signature format, retry behaviour) still needs verification.
 
-## Consumer
+## eld
+
+`packages/eld` (`@skyhook/eld`) is the primary way to consume Skyhook: a native
+[eld](https://github.com/jstettner/eld) extension built on `@eld/sdk`, running on
+Node >= 22.19 with no build step:
+
+- **Sensor (`packages/eld/src/sensor.ts`)**: runs inside the `eld` daemon, polls
+  the Cloudflare Queue into `~/.eld/sensors/skyhook/inbox.sqlite` (using Node's
+  built-in `node:sqlite`), and emits `skyhook/event` signals with subject
+  `<provider>:<sourceRecordId>`.
+- **Pi extension (`packages/eld/src/extension.ts`)**: registers `skyhook_pending`,
+  `skyhook_show`, `skyhook_complete`, and `skyhook_quarantine` directly in
+  sessions, so sessions don't need `bash` or the compiled `relay-consumer` binary.
+- **Signal guide (`packages/eld/signals/event.md`)** and **skill
+  (`packages/eld/skills/skyhook`)**: automatically attached by eld when a job
+  wakes on `skyhook/event`.
+
+1. Store secrets in eld:
+
+   ```sh
+   eld secret set skyhook-cloudflare-token
+   eld secret set skyhook-granola-api-key   # if using Granola
+   eld secret set skyhook-pocket-api-key    # if using Pocket
+   ```
+
+2. Add the extension, skill, and sensor to `~/.eld/eld.json`:
+
+   ```json
+   {
+     "sessions": {
+       "main": {
+         "extensions": ["/path/to/skyhook/packages/eld/src/extension.ts"],
+         "skills": ["/path/to/skyhook/packages/eld/skills/skyhook"]
+       },
+       "proactive": {
+         "extensions": ["/path/to/skyhook/packages/eld/src/extension.ts"],
+         "skills": ["/path/to/skyhook/packages/eld/skills/skyhook"]
+       }
+     },
+     "sensors": [
+       {
+         "module": "/path/to/skyhook/packages/eld/src/sensor.ts",
+         "config": {
+           "accountId": "your-cloudflare-account-id",
+           "queueId": "your-cloudflare-queue-id",
+           "token": { "secret": "skyhook-cloudflare-token" },
+           "every": 2
+         }
+       }
+     ]
+   }
+   ```
+
+3. Wake a proactive job on `skyhook/event` (see
+   `packages/eld/skills/skyhook/references/setup.md`), then run `eld check` and
+   `eld restart`.
+
+## relay-consumer (standalone CLI)
 
 `packages/consumer` builds `relay-consumer`, one self-contained binary (Bun's
 runtime included, so the host doesn't need Bun):
@@ -147,63 +209,6 @@ changes `pending`, so the next tick wakes the agent once more with nothing new;
 the prompt's `[SILENT]` covers it. An event left pending doesn't wake the agent
 again until something else in the list changes.
 
-### eld
-
-`packages/eld` (`@hermes-webhook-relay/eld`) integrates Skyhook natively with
-[eld](https://github.com/jstettner/eld) via `@eld/sdk` on Node >= 22.19 (no
-build step):
-
-- **Sensor (`packages/eld/src/sensor.ts`)**: runs inside the `eld` daemon, polls
-  the Cloudflare Queue into `~/.eld/sensors/skyhook/inbox.sqlite` (using Node's
-  built-in `node:sqlite`), and emits `skyhook/event` signals with subject
-  `<provider>:<sourceRecordId>`.
-- **Pi extension (`packages/eld/src/extension.ts`)**: registers `skyhook_pending`,
-  `skyhook_show`, `skyhook_complete`, and `skyhook_quarantine` directly in
-  sessions, so sessions don't need `bash` or the compiled `relay-consumer` binary.
-- **Signal guide (`packages/eld/signals/event.md`)** and **skill
-  (`packages/eld/skills/skyhook`)**: automatically attached by eld when a job
-  wakes on `skyhook/event`.
-
-1. Store secrets in eld:
-
-   ```sh
-   eld secret set skyhook-cloudflare-token
-   eld secret set skyhook-granola-api-key   # if using Granola
-   eld secret set skyhook-pocket-api-key    # if using Pocket
-   ```
-
-2. Add the extension, skill, and sensor to `~/.eld/eld.json`:
-
-   ```json
-   {
-     "sessions": {
-       "main": {
-         "extensions": ["/path/to/skyhook/packages/eld/src/extension.ts"],
-         "skills": ["/path/to/skyhook/packages/eld/skills/skyhook"]
-       },
-       "proactive": {
-         "extensions": ["/path/to/skyhook/packages/eld/src/extension.ts"],
-         "skills": ["/path/to/skyhook/packages/eld/skills/skyhook"]
-       }
-     },
-     "sensors": [
-       {
-         "module": "/path/to/skyhook/packages/eld/src/sensor.ts",
-         "config": {
-           "accountId": "your-cloudflare-account-id",
-           "queueId": "your-cloudflare-queue-id",
-           "token": { "secret": "skyhook-cloudflare-token" },
-           "every": 2
-         }
-       }
-     ]
-   }
-   ```
-
-3. Wake a proactive job on `skyhook/event` (see
-   `packages/eld/skills/skyhook/references/setup.md`), then run `eld check` and
-   `eld restart`.
-
 ## Local verification
 
 ```sh
@@ -241,8 +246,8 @@ its own TypeScript project, typed only for the platform it runs on.
 | --- | --- |
 | `packages/envelope` | The event envelope schema the Worker enqueues and consumers read. Platform-free. |
 | `packages/worker` | The Cloudflare Worker: webhook verification, validation, and enqueueing. |
-| `packages/consumer` | `relay-consumer`, the Bun CLI and shared consumer core (queue pull, inbox, provider readers). |
-| `packages/eld` | `@hermes-webhook-relay/eld`: eld daemon sensor, pi extension tools, signal guide, and skill (via `@eld/sdk`). |
+| `packages/consumer` | `relay-consumer`, the Bun CLI, and the consumer core shared with `packages/eld` (queue pull, inbox, provider readers). |
+| `packages/eld` | `@skyhook/eld`: eld daemon sensor, pi extension tools, signal guide, and skill (via `@eld/sdk`). |
 
 Within a package, code is organized by domain under `src/<Domain>/`. Each module is
 imported as a namespace (`import * as Webhook from './Webhook/Webhook'`), so names
@@ -354,7 +359,7 @@ See `spec/granola.md` for the provider contract and deployment checklist.
 - Set `WEBHOOK_PROVIDERS` and each enabled provider's signing secret with
   `wrangler secret put`, not in source control.
 - Enable HTTP pull with `--message-retries 100` and set up `relay-consumer`
-  (see [Consumer](#consumer)).
+  (see [eld](#eld) or [relay-consumer](#relay-consumer-standalone-cli)).
 - Verify real events and deployed CPU limits. Dry-run bundle size alone does not
   establish free-plan CPU compliance.
 

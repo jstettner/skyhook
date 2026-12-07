@@ -1,7 +1,7 @@
-# hermes-webhook-relay
+# Skyhook
 
-Cloudflare Worker (Hono + Effect v4) that relays provider webhooks, `relay-consumer` (the CLI that
-pulls them into a local inbox for agents such as Hermes), and `@hermes-webhook-relay/eld`
+Cloudflare Worker (Hono + Effect v4) that relays provider webhooks, `relay-consumer` (a standalone
+CLI that pulls them into a local inbox), and `@skyhook/eld`
 (`packages/eld`), an [eld](https://github.com/jstettner/eld) extension built on `@eld/sdk` (sensor,
 pi tools, signal guide, and skill). A Bun workspace: `packages/envelope` (the shared event schema,
 platform-free), `packages/worker` (the Worker), `packages/consumer` (the CLI and shared consumer

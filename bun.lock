@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "hermes-webhook-relay",
+      "name": "skyhook",
       "devDependencies": {
         "@effect/vitest": "catalog:",
         "effect": "catalog:",
@@ -12,11 +12,11 @@
       },
     },
     "packages/consumer": {
-      "name": "@hermes-webhook-relay/consumer",
+      "name": "@skyhook/consumer",
       "dependencies": {
         "@effect/platform-bun": "catalog:",
         "@effect/sql-sqlite-bun": "catalog:",
-        "@hermes-webhook-relay/envelope": "workspace:*",
+        "@skyhook/envelope": "workspace:*",
         "effect": "catalog:",
       },
       "devDependencies": {
@@ -28,13 +28,13 @@
       },
     },
     "packages/eld": {
-      "name": "@hermes-webhook-relay/eld",
+      "name": "@skyhook/eld",
       "dependencies": {
         "@effect/platform-node": "catalog:",
         "@effect/sql-sqlite-node": "catalog:",
         "@eld/sdk": "link:../../../eld/packages/sdk",
-        "@hermes-webhook-relay/consumer": "workspace:*",
-        "@hermes-webhook-relay/envelope": "workspace:*",
+        "@skyhook/consumer": "workspace:*",
+        "@skyhook/envelope": "workspace:*",
         "effect": "catalog:",
         "typebox": "catalog:",
       },
@@ -46,7 +46,7 @@
       },
     },
     "packages/envelope": {
-      "name": "@hermes-webhook-relay/envelope",
+      "name": "@skyhook/envelope",
       "devDependencies": {
         "@effect/vitest": "catalog:",
         "effect": "catalog:",
@@ -57,9 +57,9 @@
       },
     },
     "packages/worker": {
-      "name": "@hermes-webhook-relay/worker",
+      "name": "@skyhook/worker",
       "dependencies": {
-        "@hermes-webhook-relay/envelope": "workspace:*",
+        "@skyhook/envelope": "workspace:*",
         "effect": "catalog:",
         "hono": "catalog:",
       },
@@ -234,14 +234,6 @@
 
     "@google/genai": ["@google/genai@3.6.1", "", { "dependencies": { "google-auth-library": "^10.3.0", "p-retry": "^4.6.2", "protobufjs": "^7.6.5", "ws": "^8.21.0" }, "peerDependencies": { "@modelcontextprotocol/sdk": "^1.25.2" }, "optionalPeers": ["@modelcontextprotocol/sdk"] }, "sha512-DQIkZkl+VoZc+RUSaJ41vRuywjQDpP0t/oUf5/ddQhNW6JsPjVULW2EgHmuJ1mrr6ACtrmUdPlqtNXF1yfKySg=="],
 
-    "@hermes-webhook-relay/consumer": ["@hermes-webhook-relay/consumer@workspace:packages/consumer"],
-
-    "@hermes-webhook-relay/eld": ["@hermes-webhook-relay/eld@workspace:packages/eld"],
-
-    "@hermes-webhook-relay/envelope": ["@hermes-webhook-relay/envelope@workspace:packages/envelope"],
-
-    "@hermes-webhook-relay/worker": ["@hermes-webhook-relay/worker@workspace:packages/worker"],
-
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
     "@img/sharp-darwin-arm64": ["@img/sharp-darwin-arm64@0.35.4", "", { "optionalDependencies": { "@img/sharp-libvips-darwin-arm64": "1.3.3" }, "os": "darwin", "cpu": "arm64" }, "sha512-Uhfl4V4lhP2nbUVF9+hyH1+luj86f1gUFeo8ALYxFoULoU+G87D43BfeMP8XHsk9boxAnCY/bf2EHwhA7MuGsA=="],
@@ -375,6 +367,14 @@
     "@silvia-odwyer/photon-node": ["@silvia-odwyer/photon-node@0.3.4", "", {}, "sha512-bnly4BKB3KDTFxrUIcgCLbaeVVS8lrAkri1pEzskpmxu9MdfGQTy8b8EgcD83ywD3RPMsIulY8xJH5Awa+t9fA=="],
 
     "@sindresorhus/is": ["@sindresorhus/is@7.2.0", "", {}, "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="],
+
+    "@skyhook/consumer": ["@skyhook/consumer@workspace:packages/consumer"],
+
+    "@skyhook/eld": ["@skyhook/eld@workspace:packages/eld"],
+
+    "@skyhook/envelope": ["@skyhook/envelope@workspace:packages/envelope"],
+
+    "@skyhook/worker": ["@skyhook/worker@workspace:packages/worker"],
 
     "@smithy/core": ["@smithy/core@3.42.0", "", { "dependencies": { "@smithy/types": "^4.21.0", "tslib": "^2.6.2" } }, "sha512-qyh3zXvxCWOLWa6cyQEsyEDDIwUoBExz6cp5Aj2LOwbO3mgrFB8POL0wggbCXRrUt7gRDkgmVH3w2TP/UBiuFA=="],
 
