@@ -1,21 +1,16 @@
 import * as Extension from '@eld/sdk/Extension'
 import { Home } from '@eld/sdk/Home'
-import { Directory } from '@eld/sdk/Paths'
 import * as Secrets from '@eld/sdk/Secrets/Secrets'
 import * as SecretsFile from '@eld/sdk/Secrets/SecretsFile'
 import * as ConsumerConfig from '@skyhook/consumer/Config'
 import * as SourceRecordProviders from '@skyhook/consumer/SourceRecordProviders'
 import type { EventEnvelope } from '@skyhook/envelope'
 import { Config, Effect, Option, Path, Redacted, Result, Schema } from 'effect'
-import { fileURLToPath } from 'node:url'
 
 const SENSOR_NAME = Extension.Name.make('skyhook')
-const PACKAGE_ROOT = Directory.make(fileURLToPath(new URL('..', import.meta.url)))
 const InboxField = Schema.Struct({ inbox: Schema.NonEmptyString })
 
-export const resolveInboxPath = Effect.fn('Eld.resolveInboxPath')(function* (
-  packageRoot: Directory = PACKAGE_ROOT,
-) {
+export const resolveInboxPath = Effect.fn('Eld.resolveInboxPath')(function* () {
   const home = yield* Home
   const path = yield* Path.Path
   const fromEnv = yield* Config.option(Config.String('RELAY_INBOX')).pipe(Effect.orElseSucceed(() => Option.none<string>()))
@@ -23,14 +18,14 @@ export const resolveInboxPath = Effect.fn('Eld.resolveInboxPath')(function* (
     return path.resolve(fromEnv.value)
   }
 
-  const fromSensor = yield* Extension.sensorConfig(packageRoot, InboxField).pipe(
+  const fromSensor = yield* Extension.config(SENSOR_NAME, InboxField).pipe(
     Effect.orElseSucceed(() => Option.none<typeof InboxField.Type>()),
   )
   if (Option.isSome(fromSensor)) {
     return path.resolve(home.root, fromSensor.value.inbox)
   }
 
-  return path.join(yield* Extension.sensorStorage(SENSOR_NAME), 'inbox.sqlite')
+  return path.join(yield* Extension.storage(SENSOR_NAME), 'inbox.sqlite')
 })
 
 export const providerSecretName = (provider: EventEnvelope.Provider): Secrets.Name =>

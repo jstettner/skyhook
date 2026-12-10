@@ -1,6 +1,5 @@
 import { Extension } from '@eld/sdk'
 import { Home } from '@eld/sdk/Home'
-import { Directory } from '@eld/sdk/Paths'
 import { NodeServices } from '@effect/platform-node'
 import { describe, expect, it } from '@effect/vitest'
 import { ConfigProvider, Effect, FileSystem, Layer, Path, Redacted, Result } from 'effect'
@@ -48,13 +47,13 @@ describe('sensor contract', () => {
 })
 
 describe('Eld.resolveInboxPath', () => {
-  it.effect('defaults to <ELD_HOME>/sensors/skyhook/inbox.sqlite', () => Effect.gen(function* () {
+  it.effect('defaults to <ELD_HOME>/packages/skyhook/inbox.sqlite', () => Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
     const path = yield* Path.Path
     const home = yield* fs.makeTempDirectoryScoped()
 
     const resolved = yield* Eld.resolveInboxPath().pipe(Effect.provide(withHome(home)))
-    expect(resolved).toBe(path.join(home, 'sensors', 'skyhook', 'inbox.sqlite'))
+    expect(resolved).toBe(path.join(home, 'packages', 'skyhook', 'inbox.sqlite'))
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
 
   it.effect('prefers RELAY_INBOX over eld.json and default', () => Effect.gen(function* () {
@@ -70,23 +69,22 @@ describe('Eld.resolveInboxPath', () => {
     expect(resolved).toBe(custom)
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
 
-  it.effect('reads custom inbox from skyhook sensor config in eld.json', () => Effect.gen(function* () {
+  it.effect('reads custom inbox from skyhook package config in eld.json', () => Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
     const path = yield* Path.Path
     const home = yield* fs.makeTempDirectoryScoped()
-    const pkgRoot = Directory.make(path.join(home, 'skyhook-pkg'))
 
     yield* fs.writeFileString(
       path.join(home, 'eld.json'),
       JSON.stringify({
-        sensors: [
-          { module: '/other/sensor.ts', config: { inbox: 'wrong.sqlite' } },
-          { module: path.join(pkgRoot, 'src', 'sensor.ts'), config: { inbox: 'state/custom.sqlite' } },
-        ],
+        packages: {
+          other: { module: '/other/sensor.ts', config: { inbox: 'wrong.sqlite' } },
+          skyhook: { module: '/skyhook/src/sensor.ts', config: { inbox: 'state/custom.sqlite' } },
+        },
       }),
     )
 
-    const resolved = yield* Eld.resolveInboxPath(pkgRoot).pipe(
+    const resolved = yield* Eld.resolveInboxPath().pipe(
       Effect.provide(withHome(home)),
       Effect.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({}))),
     )

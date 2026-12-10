@@ -4,7 +4,7 @@
 four parts:
 
 - **A sensor** (`packages/eld/src/sensor.ts`) that runs inside the eld daemon, pulls events from the Cloudflare Queue
-  into a local SQLite inbox (`~/.eld/sensors/skyhook/inbox.sqlite` by default), and emits `skyhook/event` signals.
+  into a local SQLite inbox (`~/.eld/packages/skyhook/inbox.sqlite` by default), and emits `skyhook/event` signals.
 - **A pi extension** (`packages/eld/src/extension.ts`) that registers `skyhook_pending`, `skyhook_show`,
   `skyhook_complete`, and `skyhook_quarantine` directly in sessions (no `bash` or compiled binary needed).
 - **The `skyhook` skill** (`packages/eld/skills/skyhook`).
@@ -49,7 +49,7 @@ checkout if not). No build step is needed for eld: Node >= 22.19 loads the `.ts`
 ## 3. Configure `eld.json`
 
 Add the pi extension and skill to each session that should inspect or act on meetings (typically `main`, `proactive`, and
-`imessage`, leaving narrow or shared group sessions without them), and add the sensor under `sensors`:
+`imessage`, leaving narrow or shared group sessions without them), and add the sensor under `packages`:
 
 ```json
 {
@@ -67,8 +67,8 @@ Add the pi extension and skill to each session that should inspect or act on mee
       "skills": ["/path/to/skyhook/packages/eld/skills/skyhook"]
     }
   },
-  "sensors": [
-    {
+  "packages": {
+    "skyhook": {
       "module": "/path/to/skyhook/packages/eld/src/sensor.ts",
       "config": {
         "accountId": "your-cloudflare-account-id",
@@ -77,7 +77,7 @@ Add the pi extension and skill to each session that should inspect or act on mee
         "every": 2
       }
     }
-  ]
+  }
 }
 ```
 
@@ -89,7 +89,7 @@ Add the pi extension and skill to each session that should inspect or act on mee
 | `queueId`   | Cloudflare Queue ID for relayed webhook events                                                          |
 | `token`     | Cloudflare API token (Account -> Queues -> Edit), referenced as `{ "secret": "skyhook-cloudflare-token" }` |
 | `every`     | Polling interval in minutes (integer >= 1), default `2`                                                 |
-| `inbox`     | Optional SQLite inbox path (relative paths resolve under `ELD_HOME`), default `~/.eld/sensors/skyhook/inbox.sqlite` |
+| `inbox`     | Optional SQLite inbox path (relative paths resolve under `ELD_HOME`), default `~/.eld/packages/skyhook/inbox.sqlite` |
 
 ## 4. Wake a job on `skyhook/event`
 
@@ -115,7 +115,7 @@ If the person also wants to inspect or complete events manually from the shell, 
 in the Skyhook checkout) and point it at eld's inbox:
 
 ```sh
-RELAY_INBOX=~/.eld/sensors/skyhook/inbox.sqlite relay-consumer pending
+RELAY_INBOX=~/.eld/packages/skyhook/inbox.sqlite relay-consumer pending
 ```
 
 ## 6. Verify

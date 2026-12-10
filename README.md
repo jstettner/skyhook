@@ -81,7 +81,7 @@ interoperability (signature format, retry behaviour) still needs verification.
 Node >= 22.19 with no build step:
 
 - **Sensor (`packages/eld/src/sensor.ts`)**: runs inside the `eld` daemon, polls
-  the Cloudflare Queue into `~/.eld/sensors/skyhook/inbox.sqlite` (using Node's
+  the Cloudflare Queue into `~/.eld/packages/skyhook/inbox.sqlite` (using Node's
   built-in `node:sqlite`), and emits `skyhook/event` signals with subject
   `<provider>:<sourceRecordId>`.
 - **Pi extension (`packages/eld/src/extension.ts`)**: registers `skyhook_pending`,
@@ -113,8 +113,8 @@ Node >= 22.19 with no build step:
          "skills": ["/path/to/skyhook/packages/eld/skills/skyhook"]
        }
      },
-     "sensors": [
-       {
+     "packages": {
+       "skyhook": {
          "module": "/path/to/skyhook/packages/eld/src/sensor.ts",
          "config": {
            "accountId": "your-cloudflare-account-id",
@@ -123,7 +123,7 @@ Node >= 22.19 with no build step:
            "every": 2
          }
        }
-     ]
+     }
    }
    ```
 

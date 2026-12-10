@@ -34,8 +34,8 @@ eld secret set skyhook-pocket-api-key    # if using Pocket
       "skills": ["/path/to/skyhook/packages/eld/skills/skyhook"]
     }
   },
-  "sensors": [
-    {
+  "packages": {
+    "skyhook": {
       "module": "/path/to/skyhook/packages/eld/src/sensor.ts",
       "config": {
         "accountId": "your-cloudflare-account-id",
@@ -44,7 +44,7 @@ eld secret set skyhook-pocket-api-key    # if using Pocket
         "every": 2
       }
     }
-  ]
+  }
 }
 ```
 
